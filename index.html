@@ -34,6 +34,14 @@
       font-size: 15px;
       font-weight: 700;
       color: #222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status {
+      font-size: 11px;
+      font-weight: 400;
+      color: #666;
     }
     .filter-btn {
       border: 1px solid #d0d7de;
@@ -61,12 +69,22 @@
     .badge.hidden { background: #2a9d8f; }
     .popup-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .popup-meta { font-size: 12px; color: #666; margin-bottom: 6px; }
-    .popup-desc { font-size: 13px; line-height: 1.5; color: #222; }
+    .popup-desc { font-size: 13px; line-height: 1.5; color: #222; margin-bottom: 8px; }
+    .popup-link {
+      display: inline-block;
+      font-size: 12px;
+      color: #2a9d8f;
+      text-decoration: none;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
   <div class="controls">
-    <div class="title">全国トレンド＆穴場スポットマップ</div>
+    <div class="title">
+      <span>全国トレンド＆穴場スポットマップ</span>
+      <span class="status" id="status">読み込み中…</span>
+    </div>
     <button class="filter-btn active" data-filter="all">すべて</button>
     <button class="filter-btn" data-filter="cafe">カフェ・グルメ</button>
     <button class="filter-btn" data-filter="hidden">絶景・穴場</button>
@@ -79,92 +97,4 @@
     const map = L.map("map", { zoomControl: false }).setView([36.5, 138.0], 5);
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-
-    // ステップ2用のサンプルデータ（あとで自動取得したJSONに差し替えます）
-    const spots = [
-      {
-        name: "サンプル：路地裏ロースタリー",
-        area: "東京都・清澄白河",
-        category: "cafe",
-        lat: 35.6820,
-        lng: 139.7980,
-        desc: "雑誌やSNSで話題の自家焙煎カフェのサンプルです。",
-        source: "サンプルデータ"
-      },
-      {
-        name: "サンプル：海を望む小さなカフェ",
-        area: "神奈川県・鎌倉",
-        category: "cafe",
-        lat: 35.3089,
-        lng: 139.5005,
-        desc: "朝の海辺散歩にぴったりのグルメスポットのサンプルです。",
-        source: "サンプルデータ"
-      },
-      {
-        name: "サンプル：静かな渓谷の展望台",
-        area: "京都府・北部エリア",
-        category: "hidden",
-        lat: 35.4210,
-        lng: 135.3900,
-        desc: "観光客が少なめで景色をゆっくり楽しめる穴場スポットのサンプルです。",
-        source: "サンプルデータ"
-      },
-      {
-        name: "サンプル：夕暮れの岬ベンチ",
-        area: "石川県・加賀エリア",
-        category: "hidden",
-        lat: 36.3160,
-        lng: 136.2500,
-        desc: "地元で知られる静かな夕日スポットのサンプルです。",
-        source: "サンプルデータ"
-      }
-    ];
-
-    const markerLayer = L.layerGroup().addTo(map);
-
-    function renderMarkers(filter) {
-      markerLayer.clearLayers();
-      spots
-        .filter((s) => filter === "all" || s.category === filter)
-        .forEach((spot) => {
-          const isCafe = spot.category === "cafe";
-          const color = isCafe ? "#e76f51" : "#2a9d8f";
-          const label = isCafe ? "カフェ・グルメ" : "絶景・穴場";
-
-          const marker = L.circleMarker([spot.lat, spot.lng], {
-            radius: 10,
-            fillColor: color,
-            color: "#fff",
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.9
-          });
-
-          marker.bindPopup(`
-            <div>
-              <span class="badge ${spot.category}">${label}</span>
-              <div class="popup-title">${spot.name}</div>
-              <div class="popup-meta">${spot.area} ・ 情報元: ${spot.source}</div>
-              <div class="popup-desc">${spot.desc}</div>
-            </div>
-          `);
-
-          marker.addTo(markerLayer);
-        });
-    }
-
-    renderMarkers("all");
-
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderMarkers(btn.dataset.filter);
-      });
-    });
-  </script>
-</body>
-</html>
+    L.tileLayer
